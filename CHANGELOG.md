@@ -30,6 +30,8 @@
 
 ## Unreleased
 
+## 3.0.0 - 2026-11-29
+
 ### Added
 
 - Added function `assert_worker_no_errors` for tests, in `safe_workers.testing`.
