@@ -34,7 +34,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install . --group test
+        run: pip install -e . --group test
 
       - name: Run tests
         run: python -m pytest --verbose --cov-report xml:coverage.xml --cov src --doctest-modules
@@ -63,7 +63,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install .
+        run: pip install -e .
 
       - name: Run progress bar example
         run: python examples/progress_bar.py
@@ -80,7 +80,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install . --group static
+        run: pip install -e . --group static
 
       - name: Run typing checks
         run: python -m mypy src
