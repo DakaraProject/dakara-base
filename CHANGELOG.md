@@ -44,6 +44,10 @@
 - `safe_workers.WorkerSafeThread.thread` is now unset by default, instead of being set with an unusuable thread.
 - `utils.truncate_message` can now truncate at the begining and at the middle of a message.
 
+### Removed
+
+- Dropped Python 3.10.
+
 ## 2.3.0 - 2026-08-12
 
 - Update dependencies.
