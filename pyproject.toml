@@ -25,6 +25,7 @@ dependencies = [
         "coloredlogs>=15.0.1,<15.1.0",
         "environs>=15.2.0,<15.3.0",
         "furl>=2.1.4,<2.2.0",
+        "packaging>=26.4,<26.5",
         "platformdirs>=4.14.9,<4.15.0",
         "progressbar2>=4.7.1,<4.8.0",
         "PyYAML>=6.0.4,<6.1",
@@ -33,19 +34,28 @@ dependencies = [
         "websocket-client>=1.9.2,<1.10.0",
 ]
 
-[project.optional-dependencies]
-dev = [
-        "black>=26.10.1,<27.0.0",
+[dependency-groups]
+test = [
         "codecov>=2.1.13,<2.2.0",
-        "isort>=9.0.2,<9.1.0",
-        "mypy>=2.4.1,<2.5.0",
-        "pdoc>=16.0.0,<16.1.0",
-        "pre-commit>=4.7.0,<4.8.0",
         "pytest-cov>=7.1.0,<7.2.0",
         "pytest-mock>=3.17.0,<3.18.0",
         "pytest>=9.2.0,<9.3.0",
+]
+static = [
+        "black>=26.10.1,<27.0.0",
+        "isort>=9.0.2,<9.1.0",
+        "mypy>=2.4.1,<2.5.0",
         "ruff>=0.17.6,<0.18.0",
         "yamllint>=1.38.0,<1.39.0",
+]
+doc = [
+        "pdoc>=16.0.0,<16.1.0",
+]
+dev = [
+        "pre-commit>=4.7.0,<4.8.0",
+        {include-group = "test"},
+        {include-group = "static"},
+        {include-group = "doc"},
 ]
 # note: update the build-system section below
 # note: update .pre-commit-config.yaml as well
