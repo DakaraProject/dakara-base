@@ -13,10 +13,11 @@ pip install --upgrade "setuptools>=46.4.0"
 Install dependencies with:
 
 ```sh
-pip install -e ".[dev]"
+pip install -e . --group dev
 ```
 
-This installs the normal dependencies of the package plus the dependencies for tests.
+This installs the normal dependencies of the package plus the dependencies for development.
+You can select a subset of development dependencies with `test`, `static`, and `doc`.
 
 ### Documentation
 
@@ -37,7 +38,9 @@ pytest
 Both Pytest style and standard Unittest style tests can be used.
 Coverage is checked automatically with [Pytest-cov](https://pypi.org/project/pytest-cov/).
 
-### Typing
+### Static
+
+#### Typing
 
 The project uses Python annotations for typing ([PEP 481](https://peps.python.org/pep-0484/)), which are checkd with [mypy](https://mypy-lang.org/) with the command:
 
@@ -45,7 +48,7 @@ The project uses Python annotations for typing ([PEP 481](https://peps.python.or
 mypy src/dakara_base
 ```
 
-### Imports
+#### Imports
 
 Imports are sorted by [isort](https://pycqa.github.io/isort/) with the command:
 
@@ -53,7 +56,7 @@ Imports are sorted by [isort](https://pycqa.github.io/isort/) with the command:
 isort .
 ```
 
-### Code style
+#### Code style
 
 The code follows the [PEP8](https://www.python.org/dev/peps/pep-0008/) style guide (88 characters per line).
 Code style is checked with [ruff](https://pypi.org/project/ruff/):
