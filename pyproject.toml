@@ -5,11 +5,10 @@ authors = [
 ]
 description = "Collection of helper modules for the Dakara Project"
 readme = "README.md"
-license = {file = "LICENSE"}
+license-files = ["LICENSE"]
 dynamic = ["version"]
 requires-python = ">= 3.10"
 classifiers = [
-        "License :: OSI Approved :: MIT License",
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.10",
@@ -19,6 +18,7 @@ classifiers = [
         "Operating System :: OS Independent",
         "Environment :: Console",
         "Intended Audience :: Developers",
+        "Development Status :: 5 - Production/Stable",
 ]
 dependencies = [
         "coloredlogs>=15.0.1,<15.1.0",
