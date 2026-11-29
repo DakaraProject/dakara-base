@@ -35,6 +35,7 @@
 - Added function `assert_worker_no_errors` for tests, in `safe_workers.testing`.
 - `safe_workers.WorkerSafeTimer.timer` can be set with `safe_workers.WorkerSafeTimer.set_timer`.
 - `safe_workers.WorkerSafeThread.thread` can be set with `safe_workers.WorkerSafeThread.set_thread`.
+- Support Python 3.14 and 3.15.
 
 ### Changed
 
@@ -43,6 +44,10 @@
 - `safe_workers.WorkerSafeTimer.timer` is now unset by default, instead of being set with an unusuable timer.
 - `safe_workers.WorkerSafeThread.thread` is now unset by default, instead of being set with an unusuable thread.
 - `utils.truncate_message` can now truncate at the begining and at the middle of a message.
+
+### Removed
+
+- Dropped Python 3.10.
 
 ## 2.3.0 - 2026-08-12
 
