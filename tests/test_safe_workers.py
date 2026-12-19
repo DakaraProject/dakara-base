@@ -663,7 +663,7 @@ class TestRunner:
         assert_worker_no_errors(runner)
 
 
-class TestAssentWorkerNoErrors:
+class TestAssertWorkerNoErrors:
     def test(self, dummy_safe_worker):
         """Test assert function with error"""
         dummy_safe_worker.function_safe()

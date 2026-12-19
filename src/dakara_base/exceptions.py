@@ -18,7 +18,7 @@ all program exceptions.
 import logging
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Callable, Collection, Iterator, Type
+from typing import Any, Callable, Collection, Iterator
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class DakaraHandledError(BaseException):
 
 
 def generate_exception_handler(
-    exception_class: Type[BaseException] | Collection[Type[BaseException]],
+    exception_class: type[BaseException] | Collection[type[BaseException]],
     error_message: str,
 ) -> Callable[[], Any]:
     """Generate a context manager to take care of given exception.

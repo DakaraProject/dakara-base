@@ -2,9 +2,6 @@
 
 This module regroups utilities for managing a progress bar.
 
-If you use progress bar and logging at the same time, you should call
-`dakara_base.config.create_logger` with `wrap=True`.
-
 Two different bars are provided in the module.
 
 The `progress_bar` is a progress bar that can display a descriptive text to
@@ -25,10 +22,12 @@ to not pollute the log file.
 ...     pass
 
 The text is displayed as a log entry.
+
+The `BarType` class is a type to which `progress_bar` and `null_bar` correspond.
 """
 
 import logging
-from typing import Iterable
+from typing import Any, Iterable, Protocol
 
 import progressbar
 from progressbar.bar import ProgressBarMixinBase
@@ -64,9 +63,15 @@ class ShrinkableTextWidget(WidgetBase):
         return truncate_message(self.text, width, position="middle").ljust(width)
 
 
+class BarType(Protocol):
+    def __call__(
+        self, iterator: Iterable[Any], *args: Any, text: str | None, **kwargs: Any
+    ) -> Iterable[Any]: ...
+
+
 def progress_bar(
-    iterator: Iterable, *args, text: str | None = None, **kwargs
-) -> Iterable:
+    iterator: Iterable[Any], *args: Any, text: str | None = None, **kwargs: Any
+) -> Iterable[Any]:
     """Iterable that gives the default un-muted progress bar for the project.
 
     It prints an optionnal shrinkable text (if a text is provided), a
@@ -90,11 +95,11 @@ def progress_bar(
         [
             progressbar.Percentage(),
             " ",
-            progressbar.Bar(),
+            progressbar.Bar(),  # type: ignore[no-untyped-call]
             " ",
             progressbar.Timer(),
             " ",
-            progressbar.AdaptiveETA(),
+            progressbar.AdaptiveETA(),  # type: ignore[no-untyped-call]
         ]
     )
 
@@ -113,7 +118,9 @@ def progress_bar(
         progressbar.streams.unwrap_stderr()
 
 
-def null_bar(iterator: Iterable, *args, text: str | None = None, **kwargs) -> Iterable:
+def null_bar(
+    iterator: Iterable[Any], *args: Any, text: str | None = None, **kwargs: Any
+) -> Iterable[Any]:
     """Iterable that gives the defaylt muted progress bar for the project.
 
     It only logs the optionnal text.

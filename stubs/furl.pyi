@@ -29,6 +29,6 @@ class furl:
         self,
         path: list[str] | str | None = None,
         framgment_path: list[str] | str | None = None,
-        fragment_args: dict | None = None,
-        query_params: dict | None = None,
+        fragment_args: dict[str, str] | None = None,
+        query_params: dict[str, str] | None = None,
     ) -> Self: ...

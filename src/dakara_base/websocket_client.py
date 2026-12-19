@@ -25,8 +25,8 @@ be optained by the `HTTPClient` class from the `http_client` module, with the
 ... }
 >>> websocket_client = MyWebSocketClient(stop, errors, config,
 ...                                      endpoint="ws/", header=header)
->>> websocket_client.timer.start()
->>> websocket_client.timer.join()
+>>> websocket_client.timer.start()  # doctest: +SKIP
+>>> websocket_client.timer.join()  # doctest: +SKIP
 """
 
 import json
@@ -41,6 +41,7 @@ from websocket import (
     WebSocketConnectionClosedException,
 )
 
+from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.safe_workers import WorkerSafeTimer, safe
 from dakara_base.utils import create_url, truncate_message
@@ -52,7 +53,7 @@ RECONNECT_INTERVAL = 5
 """Interval in seconds between two reconnection attempts."""
 
 
-def connected(fun: Callable) -> Callable:
+def connected(fun: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator that ensures the websocket is set.
 
     It makes sure that the given function is called only if connected.
@@ -60,7 +61,7 @@ def connected(fun: Callable) -> Callable:
     """
 
     @wraps(fun)
-    def call(self, *args, **kwargs) -> Any:
+    def call(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.websocket is None:
             raise NotConnectedError("No connection established")
 
@@ -91,7 +92,7 @@ class WebSocketClient(WorkerSafeTimer):
     manager which aborts the connection on exit.
     """
 
-    config: InitVar[dict]
+    config: InitVar[Config | dict[str, Any]]
     """Configuration for the server, the same as
     `DakaraServerHTTPConnection`.
     """
@@ -99,7 +100,7 @@ class WebSocketClient(WorkerSafeTimer):
     endpoint: InitVar[str | None] = None
     """Enpoint of the WebSocket connection, added to the URL."""
 
-    header: dict = field(default_factory=dict)
+    header: dict[str, str] = field(default_factory=dict)
     """Header to add to the HTTP requests for authentication."""
 
     websocket: WebSocketApp | None = field(init=False, default=None)
@@ -114,10 +115,12 @@ class WebSocketClient(WorkerSafeTimer):
     reconnect_interval: int = field(init=False)
     """Interval in seconds between two reconnection attempts."""
 
-    callbacks: dict[str, Callable] = field(init=False, default_factory=dict)
+    callbacks: dict[str, Callable[..., None]] = field(init=False, default_factory=dict)
     """Dictionary of extra callback actions to call on receiving messages."""
 
-    def __post_init__(self, config, endpoint) -> None:
+    def __post_init__(
+        self, config: Config | dict[str, Any], endpoint: str | None = None
+    ) -> None:
         # url
         self.server_url = create_url(
             **config, path=endpoint or "", scheme_no_ssl="ws", scheme_ssl="wss"
@@ -138,12 +141,12 @@ class WebSocketClient(WorkerSafeTimer):
         The method is automatically called at initialization.
         """
 
-    def exit_worker(self, *args, **kwargs) -> None:
+    def exit_worker(self, *args: Any, **kwargs: Any) -> None:
         """Method called on exiting the worker to abort the connection."""
         logger.debug("Aborting websocket connection")
         self.abort()
 
-    def set_callback(self, name: str, callback: Callable) -> None:
+    def set_callback(self, name: str, callback: Callable[..., None]) -> None:
         """Assign an arbitrary callback.
 
         Callback is added to the `callbacks` dictionary attribute.
@@ -292,7 +295,9 @@ class WebSocketClient(WorkerSafeTimer):
         """
 
     @connected
-    def send(self, message_type: str, data: Any | None = None, *args, **kwargs) -> None:
+    def send(
+        self, message_type: str, data: Any | None = None, *args: Any, **kwargs: Any
+    ) -> None:
         """Send data to the server.
 
         Convert it to JSON string before sending.
@@ -328,7 +333,7 @@ class WebSocketClient(WorkerSafeTimer):
         # if the connection is lost, the `websocket` object may not have the
         # `abort` method
         if self.websocket.sock is not None:
-            self.websocket.sock.abort()
+            self.websocket.sock.abort()  # type: ignore[no-untyped-call]
 
     def run(self) -> None:
         """Event loop.
