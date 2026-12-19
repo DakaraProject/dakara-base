@@ -27,6 +27,8 @@ in sub-threads by the main one.
 >>> worker.stop.set()
 >>> worker_with_thread.stop.is_set()
 True
+
+The `QueueType` class is the type of the error queue.
 """
 
 import logging
