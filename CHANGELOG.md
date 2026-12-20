@@ -32,12 +32,13 @@
 
 ### Added
 
-- Improved typing.
+- Improved type hints.
 
 ## 3.0.0 - 2026-11-29
 
 ### Added
 
+- Added type hints.
 - Added function `assert_worker_no_errors` for tests, in `safe_workers.testing`.
 - `safe_workers.WorkerSafeTimer.timer` can be set with `safe_workers.WorkerSafeTimer.set_timer`.
 - `safe_workers.WorkerSafeThread.thread` can be set with `safe_workers.WorkerSafeThread.set_thread`.
