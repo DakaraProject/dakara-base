@@ -27,7 +27,7 @@ The `BarType` class is a type to which `progress_bar` and `null_bar` correspond.
 """
 
 import logging
-from typing import Any, Iterable, Protocol
+from typing import Any, Iterable, Protocol, TypeVar
 
 import progressbar
 from progressbar.bar import ProgressBarMixinBase
@@ -63,15 +63,18 @@ class ShrinkableTextWidget(WidgetBase):
         return truncate_message(self.text, width, position="middle").ljust(width)
 
 
+T = TypeVar("T")
+
+
 class BarType(Protocol):
     def __call__(
-        self, iterator: Iterable[Any], *args: Any, text: str | None, **kwargs: Any
-    ) -> Iterable[Any]: ...
+        self, iterator: Iterable[T], *args: Any, text: str | None = None, **kwargs: Any
+    ) -> Iterable[T]: ...
 
 
 def progress_bar(
-    iterator: Iterable[Any], *args: Any, text: str | None = None, **kwargs: Any
-) -> Iterable[Any]:
+    iterator: Iterable[T], *args: Any, text: str | None = None, **kwargs: Any
+) -> Iterable[T]:
     """Iterable that gives the default un-muted progress bar for the project.
 
     It prints an optionnal shrinkable text (if a text is provided), a
@@ -119,8 +122,8 @@ def progress_bar(
 
 
 def null_bar(
-    iterator: Iterable[Any], *args: Any, text: str | None = None, **kwargs: Any
-) -> Iterable[Any]:
+    iterator: Iterable[T], *args: Any, text: str | None = None, **kwargs: Any
+) -> Iterable[T]:
     """Iterable that gives the defaylt muted progress bar for the project.
 
     It only logs the optionnal text.

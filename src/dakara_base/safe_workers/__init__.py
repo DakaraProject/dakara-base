@@ -38,7 +38,7 @@ from functools import wraps
 from queue import Empty, Queue
 from threading import Event, Thread, Timer
 from types import TracebackType
-from typing import Any, Callable, ClassVar, Type
+from typing import Any, Callable, ClassVar
 
 if sys.version_info >= (3, 11):
     from typing import Self
@@ -371,7 +371,7 @@ class Runner:
         """Custom initialization stub."""
 
     def run_safe(
-        self, worker_class: Type[WorkerSafeThread], *args: Any, **kwargs: Any
+        self, worker_class: type[WorkerSafeThread], *args: Any, **kwargs: Any
     ) -> None:
         """Execute a WorkerSafeThread instance thread.
 
