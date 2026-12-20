@@ -28,7 +28,7 @@ in sub-threads by the main one.
 >>> worker_with_thread.stop.is_set()
 True
 
-The `QueueType` class is the type of the error queue.
+The `ErrorsQueueType` class is the type of the errors queue.
 """
 
 import logging
@@ -85,7 +85,7 @@ def safe(fun: Callable[..., Any]) -> Callable[..., Any]:
     return call
 
 
-QueueType = Queue[
+ErrorsQueueType = Queue[
     tuple[type[BaseException], BaseException, TracebackType] | tuple[None, None, None]
 ]
 
@@ -106,13 +106,13 @@ class BaseSafeThread:
     """
 
     def __init__(
-        self, stop: Event, errors: QueueType, *args: Any, **kwargs: Any
+        self, stop: Event, errors: ErrorsQueueType, *args: Any, **kwargs: Any
     ) -> None:
         # assign stop event and error queue
         self.stop: Event = stop
         """Stop event that notifies to stop the entire program when set."""
 
-        self.errors: QueueType = errors
+        self.errors: ErrorsQueueType = errors
         """Error queue to communicate exceptions to the main thread."""
 
         # specific initialization
@@ -160,7 +160,7 @@ class BaseWorker:
     stop: Event
     """Stop event that notify to stop the entire program when set."""
 
-    errors: QueueType
+    errors: ErrorsQueueType
     """Error queue to communicate the exception to the main thread."""
 
     def __post_init__(self) -> None:
@@ -360,7 +360,7 @@ class Runner:
     stop: Event = field(default_factory=Event)
     """Stop event that notify to stop the execution of the thread."""
 
-    errors: QueueType = field(default_factory=Queue)
+    errors: ErrorsQueueType = field(default_factory=Queue)
     """Error queue to communicate the exception of the thread."""
 
     def __post_init__(self) -> None:
