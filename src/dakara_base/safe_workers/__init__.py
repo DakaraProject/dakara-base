@@ -38,16 +38,7 @@ from functools import wraps
 from queue import Empty, Queue
 from threading import Event, Thread, Timer
 from types import TracebackType
-from typing import Any, Callable, ClassVar
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-else:
-    from typing import Any
-
-    Self = Any  # type: ignore
-
+from typing import Any, Callable, ClassVar, Self
 
 logger = logging.getLogger(__name__)
 

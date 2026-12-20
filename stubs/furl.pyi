@@ -1,13 +1,4 @@
-import sys
-from typing import type_check_only
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-else:
-    from typing import Any
-
-    Self = Any  # type: ignore
+from typing import Self, type_check_only
 
 @type_check_only
 class furl:
