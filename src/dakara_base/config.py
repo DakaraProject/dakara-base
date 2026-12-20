@@ -35,7 +35,7 @@ from collections import UserDict
 from importlib.resources import as_file, files
 from pathlib import Path
 from shutil import copyfile
-from typing import Any, Type
+from typing import Any, TypeVar, cast
 
 import coloredlogs
 import yaml
@@ -55,21 +55,24 @@ LOG_LEVEL = "INFO"
 logger = logging.getLogger(__name__)
 
 
+T = TypeVar("T")
+
+
 class AutoEnv(Env):
     """Environment variable reader with an automatic method."""
 
-    def auto(self, type: Type, *args, **kwargs) -> Any:
+    def auto(self, output_type: type[T], *args: Any, **kwargs: Any) -> T:
         """Retrieve an environment variable and cast it with the provided type.
 
         Args:
-            type: Type of data to cast to.
+            output_type: Type of data to cast to.
             See documentation of `Env`.
         """
-        type_str = type.__name__
-        return getattr(self, type_str)(*args, **kwargs)
+        output_type_str = output_type.__name__
+        return cast(T, getattr(self, output_type_str)(*args, **kwargs))
 
 
-class Config(UserDict):
+class Config(UserDict[str, Any]):
     """Configuration object.
 
     This object behaves similarly to a dictionary. Its values can be populated
@@ -120,7 +123,7 @@ class Config(UserDict):
     are parsed from the config file by the YAML library.
     """
 
-    def __init__(self, prefix: str, iterable: dict | None = None) -> None:
+    def __init__(self, prefix: str, iterable: dict[str, Any] | None = None) -> None:
         """Constructor.
 
         Args:
@@ -140,7 +143,7 @@ class Config(UserDict):
         if iterable:
             self.set_iterable(iterable)
 
-    def set_iterable(self, iterable: dict) -> None:
+    def set_iterable(self, iterable: dict[str, Any]) -> None:
         """Set config values from the provided iterable.
 
         Dictionaries will be converted into Config with a sub-prefix.
@@ -220,23 +223,25 @@ class Config(UserDict):
         except FileNotFoundError as error:
             raise ConfigNotFoundError("No config file found") from error
 
-    def get_value_from_env(self, key: str, type: Type | None = None) -> str:
+    def get_value_from_env(
+        self, key: str, output_type: type[T] | None = None
+    ) -> str | T:
         """Get the value from prefixed upper case environment variable.
 
         Args:
             key: Name of the variable without prefix.
-            type: Type of the variable. If not provided, default to string.
+            output_type: Type of the variable. If not provided, default to string.
 
         Returns:
-            str: Value from environment variable.
+            Value from environment variable.
         """
         with self.env.prefixed("{}_".format(self.prefix.upper())):
             # use type if provided
-            if type is not None:
-                return self.env.auto(type, key.upper())
+            if output_type is not None:
+                return self.env.auto(output_type, key.upper())
 
             # fallback to default behavior
-            return self.env(key.upper())
+            return cast(str, self.env(key.upper()))
 
     def __getitem__(self, key: str) -> Any:
         # try to get value from environment
@@ -299,7 +304,7 @@ def set_loglevel(config: Config) -> None:
 
 
 def create_config_file(
-    resource: str, filename: str, directory: Path | None = None, force=False
+    resource: str, filename: str, directory: Path | None = None, force: bool = False
 ) -> None:
     """Create a new config file in user directory.
 

@@ -83,7 +83,7 @@ jobs:
         run: pip install -e . --group static
 
       - name: Run typing checks
-        run: python -m mypy src
+        run: python -m mypy --strict src
 
       - name: Run import order checks
         run: python -m isort . --check

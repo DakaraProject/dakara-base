@@ -18,18 +18,19 @@ JSON messages.  It is pretty straightforward to use:
 import logging
 from dataclasses import InitVar, dataclass, field
 from functools import wraps
-from typing import Any, Callable, ClassVar
+from typing import Any, Callable, ClassVar, cast
 
 import requests
 from furl import furl
 
+from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.utils import create_url, truncate_message
 
 logger = logging.getLogger(__name__)
 
 
-def authenticated(fun: Callable) -> Callable:
+def authenticated(fun: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator that ensures the token is set.
 
     It makes sure that the given function is called only if authenticated. If
@@ -37,7 +38,7 @@ def authenticated(fun: Callable) -> Callable:
     """
 
     @wraps(fun)
-    def call(self, *args, **kwargs) -> Any:
+    def call(self: "HTTPClient", *args: Any, **kwargs: Any) -> Any:
         if self.token is None:
             raise NotAuthenticatedError("No connection established")
 
@@ -60,7 +61,7 @@ class HTTPClient:
     AUTHENTICATE_ENDPOINT: ClassVar[str] = "accounts/login/"
     """Endpoint for authentication."""
 
-    config: InitVar[dict]
+    config: InitVar[Config | dict[str, Any]]
     """Config of the server."""
 
     endpoint_prefix: InitVar[str] = None
@@ -74,25 +75,27 @@ class HTTPClient:
     server_url: str = field(init=False)
     """URL of the server."""
 
-    token: str = field(init=False)
+    token: str | None = field(init=False)
     """Value of the token. The token is set when successfuly calling
     `authenticate`.
     """
 
-    login: str = field(init=False)
+    login: str | None = field(init=False)
     """Login used for authentication."""
 
-    password: str = field(init=False)
+    password: str | None = field(init=False)
     """Password used for authentication."""
 
-    def __post_init__(self, config, endpoint_prefix) -> None:
+    def __post_init__(
+        self, config: Config | dict[str, Any], endpoint_prefix: str
+    ) -> None:
         # url
         self.server_url = create_url(**config, path=endpoint_prefix or "")
 
         # authentication
-        self.token = config.get("token")
-        self.login = config.get("login")
-        self.password = config.get("password")
+        self.token = cast(str | None, config.get("token"))
+        self.login = cast(str | None, config.get("login"))
+        self.password = cast(str | None, config.get("password"))
 
     def load(self) -> None:
         """Perform side effect actions.
@@ -111,10 +114,10 @@ class HTTPClient:
         self,
         method: str,
         endpoint: str,
-        *args,
+        *args: Any,
         message_on_error: str = "",
         function_on_error: Callable[[requests.Response], BaseException] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> requests.models.Response:
         """Generic method to send requests to the server.
 
@@ -158,7 +161,7 @@ class HTTPClient:
 
         try:
             # send request to the server
-            response = send_method(url, *args, **kwargs)
+            response: requests.models.Response = send_method(url, *args, **kwargs)
 
         except requests.exceptions.RequestException as error:
             # handle connection error
@@ -188,7 +191,9 @@ class HTTPClient:
         )
 
     @authenticated
-    def send_request(self, *args, **kwargs) -> requests.models.Response | None:
+    def send_request(
+        self, *args: Any, **kwargs: Any
+    ) -> requests.models.Response | None:
         """Generic method to send requests to the server when connected.
 
         It adds token header for authentication and takes care of errors.
@@ -215,7 +220,7 @@ class HTTPClient:
 
             raise
 
-    def get(self, *args, **kwargs) -> Any:
+    def get(self, *args: Any, **kwargs: Any) -> Any:
         """Generic method to get data on server.
 
         Args:
@@ -227,7 +232,7 @@ class HTTPClient:
         """
         return self.get_json_from_response(self.send_request("get", *args, **kwargs))
 
-    def post(self, *args, **kwargs) -> Any:
+    def post(self, *args: Any, **kwargs: Any) -> Any:
         """Generic method to post data on server.
 
         Args:
@@ -239,7 +244,7 @@ class HTTPClient:
         """
         return self.get_json_from_response(self.send_request("post", *args, **kwargs))
 
-    def put(self, *args, **kwargs) -> Any:
+    def put(self, *args: Any, **kwargs: Any) -> Any:
         """Generic method to put data on server.
 
         Args:
@@ -251,7 +256,7 @@ class HTTPClient:
         """
         return self.get_json_from_response(self.send_request("put", *args, **kwargs))
 
-    def patch(self, *args, **kwargs) -> Any:
+    def patch(self, *args: Any, **kwargs: Any) -> Any:
         """Generic method to patch data on server.
 
         Args:
@@ -263,7 +268,7 @@ class HTTPClient:
         """
         return self.get_json_from_response(self.send_request("patch", *args, **kwargs))
 
-    def delete(self, *args, **kwargs) -> Any:
+    def delete(self, *args: Any, **kwargs: Any) -> Any:
         """Generic method to patch data on server.
 
         Args:
@@ -289,7 +294,7 @@ class HTTPClient:
 
         data = {"login": self.login, "password": self.password}
 
-        def on_error(response) -> AuthenticationError:
+        def on_error(response: requests.models.Response) -> AuthenticationError:
             # manage failed connection response
             if response.status_code == 400:
                 return AuthenticationError(
@@ -327,6 +332,7 @@ class HTTPClient:
         Returns:
             Formatted token.
         """
+        assert self.token is not None
         return {"Authorization": "Token " + self.token}
 
     @staticmethod

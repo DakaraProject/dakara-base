@@ -27,6 +27,8 @@ in sub-threads by the main one.
 >>> worker.stop.set()
 >>> worker_with_thread.stop.is_set()
 True
+
+The `ErrorsQueueType` class is the type of the errors queue.
 """
 
 import logging
@@ -35,7 +37,8 @@ from dataclasses import dataclass, field
 from functools import wraps
 from queue import Empty, Queue
 from threading import Event, Thread, Timer
-from typing import Any, Callable, ClassVar, Type
+from types import TracebackType
+from typing import Any, Callable, ClassVar
 
 if sys.version_info >= (3, 11):
     from typing import Self
@@ -49,7 +52,7 @@ else:
 logger = logging.getLogger(__name__)
 
 
-def safe(fun: Callable) -> Callable:
+def safe(fun: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator to make the function safe.
 
     Any exception is caught and put in the error queue. This sets the stop
@@ -60,7 +63,7 @@ def safe(fun: Callable) -> Callable:
     """
 
     @wraps(fun)
-    def call(self, *args, **kwargs) -> Any:
+    def call(self: "BaseSafeThread | BaseWorker", *args: Any, **kwargs: Any) -> Any:
         # check the target's class is a safe thread or a safe worker
         assert isinstance(self, (BaseSafeThread, BaseWorker)), (
             "The class '{}' of method '{}' is not a "
@@ -82,6 +85,11 @@ def safe(fun: Callable) -> Callable:
     return call
 
 
+ErrorsQueueType = Queue[
+    tuple[type[BaseException], BaseException, TracebackType] | tuple[None, None, None]
+]
+
+
 class BaseSafeThread:
     """Base class for thread executed within a Worker.
 
@@ -97,12 +105,14 @@ class BaseSafeThread:
     or `threading.Timer`.
     """
 
-    def __init__(self, stop: Event, errors: Queue, *args, **kwargs) -> None:
+    def __init__(
+        self, stop: Event, errors: ErrorsQueueType, *args: Any, **kwargs: Any
+    ) -> None:
         # assign stop event and error queue
         self.stop: Event = stop
         """Stop event that notifies to stop the entire program when set."""
 
-        self.errors: Queue = errors
+        self.errors: ErrorsQueueType = errors
         """Error queue to communicate exceptions to the main thread."""
 
         # specific initialization
@@ -150,7 +160,7 @@ class BaseWorker:
     stop: Event
     """Stop event that notify to stop the entire program when set."""
 
-    errors: Queue
+    errors: ErrorsQueueType
     """Error queue to communicate the exception to the main thread."""
 
     def __post_init__(self) -> None:
@@ -176,7 +186,7 @@ class BaseWorker:
     def enter_worker(self) -> None:
         """Custom enter method stub."""
 
-    def __exit__(self, *args, **kwargs) -> None:
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """Simple context manager exit.
 
         Just triggers the stop event.
@@ -184,10 +194,10 @@ class BaseWorker:
         # notify the stop event
         self.stop.set()
 
-    def exit_worker(self, *args, **kwargs) -> None:
+    def exit_worker(self, *args: Any, **kwargs: Any) -> None:
         """Custom exit method stub."""
 
-    def create_thread(self, *args, **kwargs) -> SafeThread:
+    def create_thread(self, *args: Any, **kwargs: Any) -> SafeThread:
         """Helper to easily create a `SafeThread` object.
 
         Args:
@@ -198,7 +208,7 @@ class BaseWorker:
         """
         return SafeThread(self.stop, self.errors, *args, **kwargs)
 
-    def create_timer(self, *args, **kwargs) -> SafeTimer:
+    def create_timer(self, *args: Any, **kwargs: Any) -> SafeTimer:
         """Helper to easily create a `SafeTimer` object.
 
         Args:
@@ -214,7 +224,7 @@ class BaseWorker:
 class Worker(BaseWorker):
     """Worker class."""
 
-    def __exit__(self, *args, **kwargs) -> None:
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """Simple context manager exit.
 
         Just triggers the stop event and call the custom exit method.
@@ -236,7 +246,7 @@ class WorkerSafeTimer(BaseWorker):
     timer: SafeTimer | None = field(init=False, default=None)
     """Timer thread that must be defined before use."""
 
-    def set_timer(self, *args, **kwargs) -> None:
+    def set_timer(self, *args: Any, **kwargs: Any) -> None:
         """Set a timer.
 
         Args:
@@ -244,7 +254,7 @@ class WorkerSafeTimer(BaseWorker):
         """
         self.timer = self.create_timer(*args, **kwargs)
 
-    def __exit__(self, *args, **kwargs) -> None:
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """Worker context manager exit.
 
         Cancels and close the timer thread. It calls the custom context manager
@@ -290,7 +300,7 @@ class WorkerSafeThread(BaseWorker):
     thread: SafeThread | None = field(init=False, default=None)
     """Thread that must be defined before use."""
 
-    def set_thread(self, *args, **kwargs) -> None:
+    def set_thread(self, *args: Any, **kwargs: Any) -> None:
         """Set a thread.
 
         Args:
@@ -298,7 +308,7 @@ class WorkerSafeThread(BaseWorker):
         """
         self.thread = self.create_thread(*args, **kwargs)
 
-    def __exit__(self, *args, **kwargs) -> None:
+    def __exit__(self, *args: Any, **kwargs: Any) -> None:
         """Worker context manager exit.
 
         Closes the thread. It calls the custom context manager exit method.
@@ -350,7 +360,7 @@ class Runner:
     stop: Event = field(default_factory=Event)
     """Stop event that notify to stop the execution of the thread."""
 
-    errors: Queue = field(default_factory=Queue)
+    errors: ErrorsQueueType = field(default_factory=Queue)
     """Error queue to communicate the exception of the thread."""
 
     def __post_init__(self) -> None:
@@ -360,7 +370,9 @@ class Runner:
     def init_runner(self) -> None:
         """Custom initialization stub."""
 
-    def run_safe(self, worker_class: Type[WorkerSafeThread], *args, **kwargs) -> None:
+    def run_safe(
+        self, worker_class: type[WorkerSafeThread], *args: Any, **kwargs: Any
+    ) -> None:
         """Execute a WorkerSafeThread instance thread.
 
         The thread is executed and the method waits for the stop event to be
@@ -412,6 +424,7 @@ class Runner:
             # a delay of 5 seconds is accorded for the error to be retrieved
             try:
                 _, error, traceback = self.errors.get(timeout=5)
+                assert error is not None
                 error.with_traceback(traceback)
                 raise error
 

@@ -27,6 +27,8 @@ as host, port, etc.:
 'https://www.example.com:8080/api/'
 """
 
+from typing import Any
+
 from furl import furl
 
 from dakara_base.exceptions import DakaraError
@@ -84,7 +86,7 @@ def create_url(
     ssl: bool = False,
     scheme_no_ssl: str = "http",
     scheme_ssl: str = "https",
-    **kwargs,
+    **kwargs: Any,
 ) -> str:
     """Create an URL from arguments.
 

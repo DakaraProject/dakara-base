@@ -40,7 +40,14 @@ def assert_worker_no_errors(worker: BaseWorker) -> None:
         return
 
     errors = [worker.errors.get() for _ in range(worker.errors.qsize())]
-    message_bits = [(e[0].__name__, e[1], "\n".join(format_tb(e[2]))) for e in errors]
+    message_bits = [
+        (
+            e[0].__name__ if e[0] else "None",
+            e[1] if e[1] else "None",
+            "\n".join(format_tb(e[2])) if e[2] else "None",
+        )
+        for e in errors
+    ]
     message = "\n".join(
         f"{i}: {name}: {msg}\n{stack}"
         for i, (name, msg, stack) in enumerate(message_bits)
