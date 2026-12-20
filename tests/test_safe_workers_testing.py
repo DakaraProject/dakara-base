@@ -1,5 +1,6 @@
 import sys
 from queue import Queue
+from textwrap import dedent
 from threading import Event
 from types import TracebackType
 
@@ -39,10 +40,12 @@ class TestAssertWorkerNoErrors:
         worker = BaseWorker(Event(), errors)
         errors.put_nowait((None, None, None))
 
-        with pytest.raises(
-            AssertionError,
-            match="Worker BaseWorker.* is in failed state:\n0: None: None\nNone",
-        ):
+        outcome = dedent("""\
+            Worker BaseWorker.* is in failed state:
+            0: None: None
+            None""")
+
+        with pytest.raises(AssertionError, match=outcome):
             assert_worker_no_errors(worker)
 
     def test_error(self, traceback):
@@ -51,12 +54,10 @@ class TestAssertWorkerNoErrors:
         worker = BaseWorker(Event(), errors)
         errors.put_nowait((MyException, MyException("error message"), traceback))
 
-        with pytest.raises(
-            AssertionError,
-            match=(
-                "Worker BaseWorker.* is in failed state:\n"
-                "0: MyException: error message\n"
-                "  File.*"
-            ),
-        ):
+        outcome = dedent("""\
+            Worker BaseWorker.* is in failed state:
+            0: MyException: error message
+              File.*""")
+
+        with pytest.raises(AssertionError, match=outcome):
             assert_worker_no_errors(worker)
