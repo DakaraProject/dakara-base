@@ -38,7 +38,7 @@ def authenticated(fun: Callable[..., Any]) -> Callable[..., Any]:
     """
 
     @wraps(fun)
-    def call(self: Any, *args: Any, **kwargs: Any) -> Any:
+    def call(self: "HTTPClient", *args: Any, **kwargs: Any) -> Any:
         if self.token is None:
             raise NotAuthenticatedError("No connection established")
 

@@ -63,7 +63,7 @@ def safe(fun: Callable[..., Any]) -> Callable[..., Any]:
     """
 
     @wraps(fun)
-    def call(self: Any, *args: Any, **kwargs: Any) -> Any:
+    def call(self: "BaseSafeThread | BaseWorker", *args: Any, **kwargs: Any) -> Any:
         # check the target's class is a safe thread or a safe worker
         assert isinstance(self, (BaseSafeThread, BaseWorker)), (
             "The class '{}' of method '{}' is not a "

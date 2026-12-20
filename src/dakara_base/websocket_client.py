@@ -61,7 +61,7 @@ def connected(fun: Callable[..., Any]) -> Callable[..., Any]:
     """
 
     @wraps(fun)
-    def call(self: Any, *args: Any, **kwargs: Any) -> Any:
+    def call(self: "WebSocketClient", *args: Any, **kwargs: Any) -> Any:
         if self.websocket is None:
             raise NotConnectedError("No connection established")
 
