@@ -30,6 +30,8 @@
 
 ## Unreleased
 
+## 3.0.1 - 2026-12-20
+
 ### Added
 
 - Improved type hints.
