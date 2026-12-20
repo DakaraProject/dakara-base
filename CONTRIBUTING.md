@@ -45,7 +45,7 @@ Coverage is checked automatically with [Pytest-cov](https://pypi.org/project/pyt
 The project uses Python annotations for typing ([PEP 481](https://peps.python.org/pep-0484/)), which are checkd with [mypy](https://mypy-lang.org/) with the command:
 
 ```sh
-mypy src/dakara_base
+mypy --strict src
 ```
 
 #### Imports
